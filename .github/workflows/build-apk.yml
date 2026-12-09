@@ -1,5 +1,5 @@
 
-name: Build Guru APK
+name: Build Guru V2 APK
 
 on:
   workflow_dispatch:
@@ -9,14 +9,23 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract Guru project
+      - name: Extract Guru V2
         run: |
           mkdir -p extracted
-          unzip -q guru-app-v1.zip -d extracted
-          cp -R extracted/guru-app/. .
+          unzip -q guru-app-v2.zip -d extracted
+          cp -R extracted/guru-app-v2/app .
+          cp extracted/guru-app-v2/build.gradle .
+          cp extracted/guru-app-v2/settings.gradle .
+          cp extracted/guru-app-v2/gradle.properties .
+
+      - name: Set version 2.0
+        run: |
+          sed -i 's/versionCode 1/versionCode 2/' app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "2.0"/' app/build.gradle
 
       - uses: actions/setup-java@v4
         with:
@@ -27,10 +36,10 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build APK
+      - name: Build Guru V2
         run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
-          name: guru-apk
+          name: guru-v2-apk
           path: app/build/outputs/apk/debug/app-debug.apk
